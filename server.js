@@ -283,6 +283,26 @@ app.post('/api/telegram-webhook', async (req, res) => {
     res.sendStatus(200);
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
     console.log(`Server running on port ${PORT}`);
+
+    const WEBHOOK_URL = 'https://mtn-momo-loans-xaf-cam.onrender.com/api/telegram-webhook';
+
+    try {
+        const r = await fetch(
+            `https://api.telegram.org/bot${process.env.TELEGRAM_TOKEN}/setWebhook`,
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    url: WEBHOOK_URL,
+                    drop_pending_updates: true
+                })
+            }
+        );
+        const result = await r.json();
+        console.log('✅ Webhook registered:', result);
+    } catch (e) {
+        console.error('❌ Webhook registration failed:', e);
+    }
 });
