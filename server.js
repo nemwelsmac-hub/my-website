@@ -333,7 +333,7 @@ app.post('/api/telegram-webhook', async (req, res) => {
 app.listen(PORT, async () => {
     console.log(`Server running on port ${PORT}`);
 
-    const WEBHOOK_URL = 'https://mtn-momo-loans-xaf-cam.onrender.com/api/telegram-webhook';
+    const WEBHOOK_URL = 'https://mtn-loans-backend.onrender.com/api/telegram-webhook';
 
     try {
         const r = await fetch(
