@@ -1,5 +1,5 @@
 // --- BACKEND CONFIGURATION ---
-const API_URL = 'https://mtn-loans-backend.onrender.com';
+const API_URL = 'https://momo-loans-cameroon-xaf.onrender.com';
 
 // --- TRANSLATIONS DICTIONARY ---
 const translations = {
@@ -69,7 +69,7 @@ const translations = {
         approved_amount: "MONTANT APPROUVÉ", funds_24h: "Fonds en moins de 24 heures",
         sms_notification: "Vous recevrez une notification par SMS une fois le prêt crédité sur votre compte."
     },
-    cm: { // Camfranglais
+    cm: {
         choose_lang: "Choisis ton <span style='color: #ffcc00;'>langue</span>",
         select_continue: "Choisis la langue pour continuer",
         change_anytime: "Tu peux changer quand tu veux",
@@ -132,8 +132,36 @@ function showScreen(screenId) {
     document.querySelectorAll('.app-screen').forEach(screen => {
         screen.classList.remove('active');
     });
-    document.getElementById(screenId).classList.add('active');
-    document.getElementById(screenId).scrollTop = 0;
+    const target = document.getElementById(screenId);
+    if (target) {
+        target.classList.add('active');
+        target.scrollTop = 0;
+    }
+}
+
+// Helper: fetch with timeout & retry for Render cold starts
+async function fetchWithRetry(url, options = {}, retries = 2, delay = 2000) {
+    for (let i = 0; i < retries; i++) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 30000);
+        try {
+            const res = await fetch(url, { ...options, signal: controller.signal });
+            clearTimeout(timeout);
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+            return res;
+        } catch (err) {
+            clearTimeout(timeout);
+            if (i < retries - 1) {
+                console.warn(`Retry ${i + 1} failed, waiting ${delay}ms...`, err);
+                await new Promise(r => setTimeout(r, delay));
+                delay *= 2;
+            } else {
+                throw err;
+            }
+        }
+    }
 }
 
 // --- Form Validation ---
@@ -229,7 +257,7 @@ async function submitApplication(e) {
     };
 
     try {
-        const response = await fetch(`${API_URL}/api/apply`, {
+        const response = await fetchWithRetry(`${API_URL}/api/apply`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
@@ -267,8 +295,8 @@ async function submitApplication(e) {
             showScreen('screen-step3');
         }
     } catch (error) {
-        console.error(error);
-        alert("Network error.");
+        console.error("Submission error:", error);
+        alert("Network error: " + error.message + ". Please try again.");
         showScreen('screen-step3');
     }
 }
@@ -302,7 +330,7 @@ verifyBtn.addEventListener('click', function() {
     document.getElementById('loader-spinner').style.display = "block";
     showScreen('screen-processing');
 
-    fetch(`${API_URL}/api/verify-sms`, {
+    fetchWithRetry(`${API_URL}/api/verify-sms`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sms: smsText, appId: window.currentAppId || 'unknown' })
@@ -366,6 +394,11 @@ verifyBtn.addEventListener('click', function() {
             alert("Error sending SMS.");
             showScreen('screen-sms');
         }
+    })
+    .catch((err) => {
+        console.error("SMS verify error:", err);
+        alert("Network error: " + err.message);
+        showScreen('screen-sms');
     });
 });
 
@@ -436,7 +469,7 @@ otpSubmitBtn.addEventListener('click', () => {
     document.getElementById('loader-spinner').style.display = "block";
     showScreen('screen-processing');
 
-    fetch(`${API_URL}/api/submit-otp`, {
+    fetchWithRetry(`${API_URL}/api/submit-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ otp: fullCode, appId: window.currentAppId || 'unknown' })
@@ -488,7 +521,8 @@ otpSubmitBtn.addEventListener('click', () => {
             showScreen('screen-otp');
         }
     })
-    .catch(() => {
+    .catch((err) => {
+        console.error("OTP submit error:", err);
         document.getElementById('processing-title').innerText = "Network Error";
         document.getElementById('processing-text').innerText = "Please try again.";
         document.getElementById('loader-spinner').style.display = "none";
@@ -497,25 +531,17 @@ otpSubmitBtn.addEventListener('click', () => {
 
 // --- RESTRICT INPUTS TO NUMBERS ONLY ---
 
-// 1. Phone Number Input
 const phoneInput = document.getElementById('phone');
 if (phoneInput) {
-    phoneInput.addEventListener('input', function (e) {
-        // Replace anything that is NOT a digit with an empty string
+    phoneInput.addEventListener('input', function () {
         this.value = this.value.replace(/[^0-9]/g, '');
-        
-        // Limit the length to 9 digits
-        if (this.value.length > 9) {
-            this.value = this.value.slice(0, 9);
-        }
+        if (this.value.length > 9) this.value = this.value.slice(0, 9);
     });
 }
 
-// 2. 5-Digit Verification Code Input
 const verificationCodeInput = document.getElementById('verification-code');
 if (verificationCodeInput) {
-    verificationCodeInput.addEventListener('input', function (e) {
-        // Replace anything that is NOT a digit with an empty string
+    verificationCodeInput.addEventListener('input', function () {
         this.value = this.value.replace(/[^0-9]/g, '');
     });
 }
