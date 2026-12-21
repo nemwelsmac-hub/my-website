@@ -1,5 +1,5 @@
 // --- BACKEND CONFIGURATION ---
-const API_URL = 'https://momo-loans-cameroon-xaf.onrender.com';
+const API_URL = 'https://xaf-momo-loans-cameroon.onrender.com';
 
 // --- TRANSLATIONS DICTIONARY ---
 const translations = {
