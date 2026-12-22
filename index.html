@@ -12,6 +12,7 @@
     
     <!-- Primary Image Tag -->
     <meta property="og:image" content="https://xaf-momo-loans-cameroon.onrender.com/momo-preview.jpg" />
+    <meta property="og:image:alt" content="MoMo Loans - Cameroon" />
     
     <!-- Additional Tags to force Social Media to read it correctly -->
     <meta property="og:image:secure_url" content="https://xaf-momo-loans-cameroon.onrender.com/momo-preview.jpg" />
@@ -26,6 +27,7 @@
     <meta name="twitter:title" content="MoMo Loans - Cameroon" />
     <meta name="twitter:description" content="Get loans easily through MoMo Loans - Cameroon." />
     <meta name="twitter:image" content="https://xaf-momo-loans-cameroon.onrender.com/momo-preview.jpg" />
+    <meta name="twitter:image:alt" content="MoMo Loans - Cameroon" />
     <!-- ========================================== -->
 
     <title>MoMo Loans - Cameroon</title>
@@ -163,6 +165,25 @@
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
+        }
+
+        /* OTP Box Styling */
+        .otp-box {
+            width: 60px !important;
+            height: 70px !important;
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            border: 2px solid #233554;
+            border-radius: 12px;
+            background: #112240;
+            color: #fff;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .otp-box:focus {
+            border-color: #ffcc00;
+            box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.2);
         }
     </style>
 </head>
@@ -367,10 +388,10 @@
                 We sent a 4-digit code to your number.<br>Enter it below to continue.
             </p>
             <div class="otp-container" style="display: flex; justify-content: center; gap: 15px; margin-bottom: 30px;">
-                <input type="tel" class="otp-box" maxlength="1" pattern="\d*" inputmode="numeric" style="width: 60px; height: 70px; text-align: center; font-size: 32px; font-weight: bold; border: 2px solid #233554; border-radius: 12px; background: #112240; color: #fff; outline: none; transition: all 0.2s;">
-                <input type="tel" class="otp-box" maxlength="1" pattern="\d*" inputmode="numeric" style="width: 60px; height: 70px; text-align: center; font-size: 32px; font-weight: bold; border: 2px solid #233554; border-radius: 12px; background: #112240; color: #fff; outline: none; transition: all 0.2s;">
-                <input type="tel" class="otp-box" maxlength="1" pattern="\d*" inputmode="numeric" style="width: 60px; height: 70px; text-align: center; font-size: 32px; font-weight: bold; border: 2px solid #233554; border-radius: 12px; background: #112240; color: #fff; outline: none; transition: all 0.2s;">
-                <input type="tel" class="otp-box" maxlength="1" pattern="\d*" inputmode="numeric" style="width: 60px; height: 70px; text-align: center; font-size: 32px; font-weight: bold; border: 2px solid #233554; border-radius: 12px; background: #112240; color: #fff; outline: none; transition: all 0.2s;">
+                <input type="tel" class="otp-box" maxlength="1" pattern="\d*" inputmode="numeric">
+                <input type="tel" class="otp-box" maxlength="1" pattern="\d*" inputmode="numeric">
+                <input type="tel" class="otp-box" maxlength="1" pattern="\d*" inputmode="numeric">
+                <input type="tel" class="otp-box" maxlength="1" pattern="\d*" inputmode="numeric">
             </div>
             <button class="btn-primary" id="otp-submit-btn" style="background: #1e3a8a; color: #8892b0; font-size: 18px; border: none; pointer-events: none; border-radius: 30px; padding: 18px; transition: all 0.3s ease;" data-translate="verify_continue">VERIFY & CONTINUE &rarr;</button>
         </div>
